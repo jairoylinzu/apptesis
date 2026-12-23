@@ -1,0 +1,1194 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Finca Lolita | Monitoreo Inteligente</title>
+
+<!-- Supabase -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+:root {
+    --bg: #071710;
+    --panel: #10291f;
+    --panel2: #142f24;
+    --line: #294b3a;
+    --text: #e8f4ed;
+    --muted: #9eb7a9;
+    --green: #43d18b;
+    --green2: #83efb2;
+    --yellow: #e7c66d;
+    --red: #e87869;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: radial-gradient(
+        ellipse at 60% -20%,
+        #173d2b 0,
+        transparent 45%
+    ), var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, sans-serif;
+}
+
+.layout {
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    min-height: 100vh;
+}
+
+.sidebar {
+    background: #0b2018;
+    border-right: 1px solid var(--line);
+    padding: 24px 17px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.brand {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+.leaf {
+    background: #176b49;
+    border-radius: 12px;
+    padding: 10px;
+    font-size: 22px;
+}
+
+.brand h1 {
+    font-size: 17px;
+    margin: 0;
+}
+
+.brand p, .muted, .sub {
+    color: var(--muted);
+}
+
+.brand p {
+    font-size: 12px;
+    margin: 4px 0;
+}
+
+.eyebrow {
+    color: #79e6ad;
+    letter-spacing: 2px;
+    font-size: 10px;
+    font-weight: 700;
+    margin: 0 0 8px;
+}
+
+.nav {
+    display: grid;
+    gap: 7px;
+}
+
+.nav a {
+    padding: 11px;
+    border-radius: 10px;
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 13px;
+}
+
+.nav a:first-child,
+.nav a:hover {
+    background: #173e2c;
+    color: #b5f5d0;
+}
+
+.sidefoot {
+    margin-top: auto;
+    border-top: 1px solid var(--line);
+    padding-top: 15px;
+    font-size: 12px;
+    line-height: 1.7;
+    color: var(--muted);
+}
+
+main {
+    padding: 26px;
+    max-width: 1500px;
+    width: 100%;
+    margin: auto;
+}
+
+.top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.top h2 {
+    margin: 0;
+    font-size: 25px;
+}
+
+.top p {
+    color: var(--muted);
+    font-size: 13px;
+    margin: 6px 0 0;
+}
+
+.status {
+    background: #153a29;
+    border: 1px solid #286044;
+    padding: 9px 12px;
+    border-radius: 30px;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    background: var(--green);
+    border-radius: 50%;
+    margin-right: 7px;
+}
+
+.notice {
+    background: #302b19;
+    border: 1px solid #5a4d2a;
+    color: #e9d89d;
+    border-radius: 12px;
+    padding: 12px 14px;
+    font-size: 12px;
+    line-height: 1.5;
+    margin-bottom: 17px;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(270px, 1fr);
+    gap: 17px;
+}
+
+.card {
+    background: linear-gradient(140deg, #112a20, #0e241b);
+    border: 1px solid var(--line);
+    border-radius: 19px;
+    padding: 21px;
+    min-width: 0;
+}
+
+.head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 18px;
+}
+
+.card h3 {
+    font-size: 16px;
+    margin: 0;
+}
+
+.sub {
+    font-size: 12px;
+    margin-top: 4px;
+}
+
+.tag {
+    background: #204a35;
+    color: #a9edc5;
+    padding: 6px 9px;
+    border-radius: 30px;
+    font-size: 10px;
+    white-space: nowrap;
+}
+
+.big {
+    font-size: 40px;
+    font-weight: 750;
+    letter-spacing: -2px;
+}
+
+.unit {
+    color: var(--muted);
+}
+
+.meter {
+    height: 7px;
+    background: #294b3a;
+    border-radius: 10px;
+    overflow: hidden;
+    margin: 12px 0 8px;
+}
+
+.meter span {
+    display: block;
+    height: 100%;
+    background: linear-gradient(90deg, #38c982, #a0ee9c);
+    border-radius: 10px;
+    transition: width .25s;
+}
+
+.muted {
+    font-size: 12px;
+}
+
+.chart {
+    display: block;
+    width: 100%;
+    height: 220px;
+}
+
+.labels {
+    display: flex;
+    justify-content: space-between;
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.sensorlist {
+    display: grid;
+    gap: 14px;
+}
+
+.sensor {
+    display: grid;
+    grid-template-columns: 38px 1fr auto;
+    gap: 11px;
+    align-items: center;
+    border-bottom: 1px solid #254534;
+    padding-bottom: 12px;
+}
+
+.sensor:last-child {
+    border: 0;
+    padding-bottom: 0;
+}
+
+.sicon {
+    width: 38px;
+    height: 38px;
+    background: #204a35;
+    border-radius: 11px;
+    display: grid;
+    place-items: center;
+    font-size: 19px;
+}
+
+.sname {
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.sdesc {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 3px;
+}
+
+.sval {
+    font-weight: 700;
+    font-size: 14px;
+}
+
+.formgrid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+label {
+    display: block;
+    color: var(--muted);
+    font-size: 12px;
+    margin: 12px 0 6px;
+}
+
+input, select {
+    width: 100%;
+    background: #0b2018;
+    color: var(--text);
+    border: 1px solid #355744;
+    border-radius: 9px;
+    padding: 10px;
+}
+
+button {
+    border: 0;
+    border-radius: 10px;
+    padding: 11px 13px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.primary {
+    background: var(--green);
+    color: #062317;
+}
+
+.secondary {
+    background: #274638;
+    color: #e0f0e6;
+}
+
+.buttons {
+    display: flex;
+    gap: 9px;
+    margin-top: 12px;
+}
+
+.buttons button {
+    flex: 1;
+}
+
+.events {
+    display: grid;
+    gap: 13px;
+}
+
+.event {
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.event small {
+    display: block;
+    color: var(--muted);
+}
+
+.apirow {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.apirow code {
+    color: #a9edc5;
+    background: #0b2018;
+    padding: 7px;
+    border-radius: 7px;
+    font-size: 12px;
+}
+
+.pill {
+    border-radius: 30px;
+    padding: 5px 9px;
+    background: #204a35;
+    font-size: 11px;
+    color: #a9edc5;
+}
+
+.connection {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.connection span {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--green);
+}
+
+@media(max-width:900px) {
+    .layout {
+        grid-template-columns: 1fr;
+    }
+
+    .sidebar {
+        display: none;
+    }
+
+    main {
+        padding: 15px;
+    }
+
+    .grid {
+        grid-template-columns: 1fr;
+    }
+
+    .top h2 {
+        font-size: 21px;
+    }
+
+    .card {
+        padding: 17px;
+    }
+}
+
+@media(max-width:480px) {
+    .top {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .big {
+        font-size: 34px;
+    }
+
+    .sensor {
+        grid-template-columns: 35px 1fr auto;
+        gap: 7px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="layout">
+
+<aside class="sidebar">
+
+    <div class="brand">
+        <div class="leaf">🌿</div>
+        <div>
+            <h1>Finca Lolita</h1>
+            <p>Monitoreo inteligente</p>
+        </div>
+    </div>
+
+    <div>
+        <p class="eyebrow">MENÚ PRINCIPAL</p>
+
+        <nav class="nav">
+            <a href="#general">◫ &nbsp; General</a>
+            <a href="#sensores">◉ &nbsp; Sensores</a>
+            <a href="#control">◌ &nbsp; Estado del riego</a>
+            <a href="#api">⌘ &nbsp; Conexión</a>
+            <a href="#eventos">◷ &nbsp; Historial</a>
+        </nav>
+    </div>
+
+    <div class="sidefoot">
+        PROTOTIPO DE TESIS<br>
+        Base de datos Supabase<br>
+        <span id="apiState">Conectando...</span>
+    </div>
+
+</aside>
+
+<main>
+
+<div class="top">
+
+    <div>
+        <p class="eyebrow">AGRICULTURA DE PRECISIÓN</p>
+        <h2>Resumen del cultivo</h2>
+        <p>Monitoreo de humedad y condiciones ambientales del cultivo de cacao.</p>
+    </div>
+
+    <div class="status">
+        <span class="dot" id="dot"></span>
+        <span id="status">Conectando...</span>
+    </div>
+
+</div>
+
+<div class="notice" id="notice">
+    Conectando con Supabase para consultar las lecturas registradas.
+</div>
+
+<div class="grid" id="general">
+
+<!-- HUMEDAD Y GRÁFICO -->
+
+<section class="card">
+
+    <div class="head">
+        <div>
+            <h3>Evolución de humedad</h3>
+            <div class="sub">Historial del sensor de humedad del suelo</div>
+        </div>
+
+        <select id="range" style="width:auto">
+            <option value="12">Últimas 12 lecturas</option>
+            <option value="24" selected>Últimas 24 lecturas</option>
+            <option value="48">Últimas 48 lecturas</option>
+        </select>
+    </div>
+
+    <div>
+        <span class="big" id="humidity">--</span>
+        <span class="unit"> %</span>
+    </div>
+
+    <div class="meter">
+        <span id="mainmeter" style="width:0%"></span>
+    </div>
+
+    <div class="muted" id="humstatus">
+        Esperando datos...
+    </div>
+
+    <svg class="chart" viewBox="0 0 600 220"
+         preserveAspectRatio="none">
+
+        <defs>
+            <linearGradient id="fill" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#43d18b" stop-opacity=".25"/>
+                <stop offset="1" stop-color="#43d18b" stop-opacity="0"/>
+            </linearGradient>
+        </defs>
+
+        <g stroke="#294b3a">
+            <line x1="42" y1="20" x2="590" y2="20"/>
+            <line x1="42" y1="65" x2="590" y2="65"/>
+            <line x1="42" y1="110" x2="590" y2="110"/>
+            <line x1="42" y1="155" x2="590" y2="155"/>
+            <line x1="42" y1="200" x2="590" y2="200"/>
+        </g>
+
+        <g fill="#9eb7a9" font-size="12">
+            <text x="2" y="24">100%</text>
+            <text x="10" y="69">75%</text>
+            <text x="10" y="114">50%</text>
+            <text x="10" y="159">25%</text>
+            <text x="18" y="204">0%</text>
+        </g>
+
+        <path id="area" fill="url(#fill)"/>
+        <path id="line"
+              fill="none"
+              stroke="#56e5a0"
+              stroke-width="3"
+              stroke-linecap="round"
+              stroke-linejoin="round"/>
+
+        <circle id="lastdot" r="5" fill="#83efb2"/>
+
+    </svg>
+
+    <div class="labels">
+        <span>Lecturas anteriores</span>
+        <span>Lectura reciente</span>
+    </div>
+
+</section>
+
+<!-- ESTADO DE LA BOMBA -->
+
+<section class="card" id="control">
+
+    <div class="head">
+        <div>
+            <h3>Estado del riego</h3>
+            <div class="sub">Estado registrado de la bomba</div>
+        </div>
+
+        <span class="tag" id="pumpTag">SIN DATOS</span>
+    </div>
+
+    <div style="border:1px solid #315940;background:#122e22;border-radius:14px;padding:20px">
+
+        <div style="font-size:13px;margin-bottom:10px">
+            Estado actual de la bomba
+        </div>
+
+        <div id="pumpText" style="font-size:25px;font-weight:750">
+            -- 
+        </div>
+
+        <p class="muted" id="pumpDescription">
+            Esperando información de Supabase.
+        </p>
+
+    </div>
+
+    <div class="formgrid">
+        <div>
+            <label>Umbral mínimo (%)</label>
+            <input id="low" type="number" min="0" max="99" value="35">
+        </div>
+
+        <div>
+            <label>Umbral máximo (%)</label>
+            <input id="high" type="number" min="1" max="100" value="60">
+        </div>
+    </div>
+
+    <button class="secondary" id="saveThreshold"
+            style="margin-top:12px;width:100%">
+        Actualizar referencia visual
+    </button>
+
+    <p class="muted">
+        Los umbrales sirven para interpretar visualmente las lecturas.
+        No modifican la bomba física. El control real requiere comunicación
+        con el ESP32.
+    </p>
+
+</section>
+
+<!-- SENSORES -->
+
+<section class="card" id="sensores">
+
+    <div class="head">
+        <div>
+            <h3>Lecturas de sensores</h3>
+            <div class="sub">Últimos valores recibidos desde Supabase</div>
+        </div>
+
+        <span class="tag" id="updated">Sin datos</span>
+    </div>
+
+    <div class="sensorlist" id="sensorlist">
+
+        <span class="muted">Esperando lecturas...</span>
+
+    </div>
+
+</section>
+
+<!-- EVENTOS -->
+
+<section class="card" id="eventos">
+
+    <div class="head">
+        <div>
+            <h3>Actividad reciente</h3>
+            <div class="sub">Registro de actualizaciones</div>
+        </div>
+
+        <button class="secondary" id="clear"
+                style="padding:7px 10px;font-size:11px">
+            Limpiar
+        </button>
+    </div>
+
+    <div class="events" id="events">
+        <span class="muted">Sin eventos</span>
+    </div>
+
+</section>
+
+<!-- CONEXIÓN SUPABASE -->
+
+<section class="card" id="api" style="grid-column:1/-1">
+
+    <div class="head">
+
+        <div>
+            <h3>Conexión a base de datos</h3>
+            <div class="sub">Conexión directa con Supabase PostgreSQL</div>
+        </div>
+
+        <span class="pill">SUPABASE</span>
+
+    </div>
+
+    <div class="apirow">
+        <code>Tabla: lecturas</code>
+        <code>PostgreSQL</code>
+        <code>Actualización: 5 segundos</code>
+    </div>
+
+    <p class="muted">
+        La aplicación consulta directamente la tabla lecturas
+        de Supabase. No necesita servidor Python ni API local.
+    </p>
+
+    <div class="connection">
+        <span id="connectionDot"></span>
+        <span id="connectionText">Comprobando conexión...</span>
+    </div>
+
+    <div class="buttons">
+        <button class="primary" id="refresh">
+            Actualizar ahora
+        </button>
+
+        <button class="secondary" id="export">
+            Exportar historial CSV
+        </button>
+    </div>
+
+</section>
+
+</div>
+
+</main>
+</div>
+
+<script>
+
+// ========================================
+// CONFIGURACIÓN DE SUPABASE
+// ========================================
+
+const SUPABASE_URL =
+    "https://qmnarmemqcmdlwgqbnet.supabase.co";
+
+const SUPABASE_KEY =
+    "sb_publishable_rP52nZzqezekHY1e0detqQ_N99kKIL3";
+
+const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+// ========================================
+// VARIABLES DEL SISTEMA
+// ========================================
+
+const $ = id => document.getElementById(id);
+
+let history = [];
+let events = [];
+let lastRecordId = null;
+let loading = false;
+
+// ========================================
+// EVENTOS
+// ========================================
+
+function addEvent(message) {
+
+    events.unshift({
+        message,
+        time: new Date().toLocaleTimeString("es-EC")
+    });
+
+    events = events.slice(0, 10);
+
+    renderEvents();
+}
+
+function renderEvents() {
+
+    $("events").innerHTML = events.map(event => `
+        <div class="event">
+            <span style="color:#83efb2">●</span>
+            ${event.message}
+            <small>${event.time}</small>
+        </div>
+    `).join("") || '<span class="muted">Sin eventos</span>';
+}
+
+// ========================================
+// FORMATO DE FECHA
+// ========================================
+
+function formatDate(date) {
+
+    if (!date) return "--";
+
+    return new Date(date).toLocaleString("es-EC", {
+        dateStyle: "short",
+        timeStyle: "medium"
+    });
+}
+
+// ========================================
+// GRÁFICO
+// ========================================
+
+function renderChart() {
+
+    const selected = Number($("range").value);
+
+    const values = history.slice(-selected);
+
+    if (!values.length) return;
+
+    const points = values.map((record, index) => {
+
+        const x = 42 + 548 * (
+            values.length === 1
+                ? 1
+                : index / (values.length - 1)
+        );
+
+        const humidity = Math.max(
+            0,
+            Math.min(100, Number(record.humidity))
+        );
+
+        const y = 200 - humidity * 1.8;
+
+        return [x, y];
+
+    });
+
+    const path = points.map((point, index) => {
+
+        return (index ? "L" : "M") +
+            point[0] + " " + point[1];
+
+    }).join(" ");
+
+    $("line").setAttribute("d", path);
+
+    $("area").setAttribute(
+        "d",
+        path +
+        ` L ${points[points.length - 1][0]} 200` +
+        ` L ${points[0][0]} 200 Z`
+    );
+
+    const last = points[points.length - 1];
+
+    $("lastdot").setAttribute("cx", last[0]);
+    $("lastdot").setAttribute("cy", last[1]);
+}
+
+// ========================================
+// MOSTRAR LECTURAS
+// ========================================
+
+function render(data) {
+
+    if (!data) return;
+
+    const humidity = Number(data.humedad_suelo);
+    const temperature = Number(data.temperatura);
+    const airHumidity = Number(data.humedad_aire);
+
+    const pump = data.bomba;
+
+    const low = Number($("low").value);
+    const high = Number($("high").value);
+
+    // Humedad del suelo
+
+    $("humidity").textContent =
+        Number.isFinite(humidity) ? humidity : "--";
+
+    $("mainmeter").style.width =
+        Math.max(0, Math.min(100, humidity)) + "%";
+
+    if (!Number.isFinite(humidity)) {
+        $("humstatus").textContent = "Lectura de humedad no disponible";
+    } else if (humidity < low) {
+        $("humstatus").textContent =
+            "Suelo seco · humedad inferior al umbral mínimo";
+    } else if (humidity >= high) {
+        $("humstatus").textContent =
+            "Humedad alta · se alcanzó el umbral máximo";
+    } else {
+        $("humstatus").textContent =
+            "Humedad dentro del rango configurado";
+    }
+
+    // Estado de la bomba
+
+    const pumpOn = pump === true || pump === "true" || pump === 1;
+
+    $("pumpTag").textContent =
+        pumpOn ? "ENCENDIDA" : "APAGADA";
+
+    $("pumpTag").style.color =
+        pumpOn ? "#83efb2" : "#e9d89d";
+
+    $("pumpText").textContent =
+        pumpOn ? "🟢 ENCENDIDA" : "🔴 APAGADA";
+
+    $("pumpDescription").textContent =
+        pumpOn
+            ? "La última lectura registra la bomba encendida."
+            : "La última lectura registra la bomba apagada.";
+
+    // Sensores
+
+    const sensors = [
+
+        {
+            name: "Humedad del suelo",
+            icon: "💧",
+            value: humidity,
+            unit: "%",
+            detail: "Sensor de humedad FC-28"
+        },
+
+        {
+            name: "Temperatura",
+            icon: "🌡️",
+            value: temperature,
+            unit: " °C",
+            detail: "Sensor ambiental DHT22"
+        },
+
+        {
+            name: "Humedad del aire",
+            icon: "☁️",
+            value: airHumidity,
+            unit: "%",
+            detail: "Humedad relativa del ambiente"
+        }
+
+    ];
+
+    $("sensorlist").innerHTML = sensors.map(sensor => {
+
+        const valid = Number.isFinite(sensor.value);
+
+        const barValue = valid
+            ? Math.max(0, Math.min(100, sensor.value))
+            : 0;
+
+        return `
+            <div class="sensor">
+
+                <div class="sicon">${sensor.icon}</div>
+
+                <div>
+                    <div class="sname">${sensor.name}</div>
+
+                    <div class="sdesc">${sensor.detail}</div>
+
+                    <div class="meter">
+                        <span style="width:${barValue}%"></span>
+                    </div>
+                </div>
+
+                <div class="sval">
+                    ${valid ? sensor.value + sensor.unit : "--"}
+                </div>
+
+            </div>
+        `;
+
+    }).join("");
+
+    // Fecha
+
+    $("updated").textContent =
+        "Actualizado " +
+        new Date(data.fecha).toLocaleTimeString("es-EC");
+
+}
+
+// ========================================
+// CONSULTAR SUPABASE
+// ========================================
+
+async function cargarLecturas() {
+
+    if (loading) return;
+
+    loading = true;
+
+    try {
+
+        const { data, error } = await supabaseClient
+            .from("lecturas")
+            .select("fecha, humedad_suelo, temperatura, humedad_aire, bomba")
+            .order("fecha", { ascending: false })
+            .limit(500);
+
+        if (error) throw error;
+
+        if (!data || data.length === 0) {
+
+            $("status").textContent = "Sin lecturas";
+            $("apiState").textContent = "Sin registros";
+            $("notice").textContent =
+                "La conexión funciona, pero todavía no existen registros en la tabla lecturas.";
+
+            return;
+        }
+
+        // La consulta viene en orden descendente.
+        // Invertimos para mostrar primero las lecturas antiguas.
+
+        const ordered = [...data].reverse();
+
+        history = ordered.map(record => ({
+            humidity: Number(record.humedad_suelo),
+            ts: record.fecha
+        }));
+
+        const latest = data[0];
+
+        render(latest);
+        renderChart();
+
+        // Detectar nueva lectura
+
+        const currentRecord = latest.fecha;
+
+        if (lastRecordId !== currentRecord) {
+
+            if (lastRecordId !== null) {
+                addEvent("Nueva lectura recibida desde Supabase");
+            } else {
+                addEvent("Conexión establecida con Supabase");
+            }
+
+            lastRecordId = currentRecord;
+        }
+
+        // Estado de conexión
+
+        $("status").textContent = "Supabase conectado";
+        $("apiState").textContent = "Base de datos conectada";
+
+        $("dot").style.background = "#43d18b";
+        $("connectionDot").style.background = "#43d18b";
+
+        $("connectionText").textContent =
+            "Conectado correctamente a la tabla lecturas";
+
+        $("notice").textContent =
+            "Sistema conectado. Los datos mostrados provienen de los registros almacenados en Supabase.";
+
+    } catch (error) {
+
+        console.error("Error Supabase:", error);
+
+        $("status").textContent = "Error de conexión";
+        $("apiState").textContent = "Error de conexión";
+
+        $("dot").style.background = "#e87869";
+        $("connectionDot").style.background = "#e87869";
+
+        $("connectionText").textContent =
+            "No se pudo consultar Supabase: " + error.message;
+
+        $("notice").textContent =
+            "No se pudieron cargar las lecturas. Comprueba la conexión y los permisos de la tabla.";
+
+    } finally {
+
+        loading = false;
+
+    }
+}
+
+// ========================================
+// UMBRALES VISUALES
+// ========================================
+
+$("saveThreshold").onclick = () => {
+
+    const low = Number($("low").value);
+    const high = Number($("high").value);
+
+    if (
+        !Number.isInteger(low) ||
+        !Number.isInteger(high) ||
+        low < 0 ||
+        high > 100 ||
+        low >= high
+    ) {
+
+        addEvent("Error: revisa los umbrales mínimo y máximo");
+
+        return;
+    }
+
+    if (history.length) {
+
+        const last = history[history.length - 1];
+
+        $("humstatus").textContent =
+            last.humidity < low
+                ? "Suelo seco · humedad inferior al mínimo"
+                : last.humidity >= high
+                    ? "Humedad alta · se alcanzó el máximo"
+                    : "Humedad dentro del rango configurado";
+
+    }
+
+    addEvent("Referencias visuales de humedad actualizadas");
+
+};
+
+// ========================================
+// ACTUALIZAR GRÁFICO
+// ========================================
+
+$("range").onchange = renderChart;
+
+// ========================================
+// BOTÓN ACTUALIZAR
+// ========================================
+
+$("refresh").onclick = cargarLecturas;
+
+// ========================================
+// LIMPIAR EVENTOS
+// ========================================
+
+$("clear").onclick = () => {
+
+    events = [];
+
+    renderEvents();
+
+};
+
+// ========================================
+// EXPORTAR HISTORIAL CSV
+// ========================================
+
+$("export").onclick = () => {
+
+    if (!history.length) {
+
+        addEvent("No existen lecturas para exportar");
+
+        return;
+    }
+
+    const header =
+        "fecha,humedad_suelo\n";
+
+    const rows = history.map(record => {
+
+        return `${record.ts},${record.humidity}`;
+
+    }).join("\n");
+
+    const csv = header + rows;
+
+    const blob = new Blob(
+        ["\uFEFF" + csv],
+        { type: "text/csv;charset=utf-8;" }
+    );
+
+    const url = URL.createObjectURL(blob);
+
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = "finca_lolita_historial.csv";
+
+    link.click();
+
+    URL.revokeObjectURL(url);
+
+    addEvent("Historial exportado correctamente");
+
+};
+
+// ========================================
+// INICIAR APLICACIÓN
+// ========================================
+
+addEvent("Panel de monitoreo iniciado");
+
+cargarLecturas();
+
+// Actualizar automáticamente cada 5 segundos
+
+setInterval(cargarLecturas, 5000);
+
+</script>
+
+</body>
+</html>
